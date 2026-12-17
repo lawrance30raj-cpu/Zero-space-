@@ -1,177 +1,298 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ta">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Zero Space - Orbital Debris Removal</title>
+    <title>Private Space - Chat, Media & Calls</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background-color: #0b0f19; color: #ffffff; line-height: 1.6; }
-        
-        /* Header */
-        header { background: linear-gradient(135deg, #090d16 0%, #162238 100%); padding: 40px 20px; text-align: center; border-bottom: 2px solid #00d2ff; }
-        .logo-badge { display: inline-block; width: 80px; height: 80px; line-height: 76px; border: 3px solid #00d2ff; border-radius: 50%; font-size: 28px; font-weight: bold; color: #00d2ff; margin-bottom: 15px; letter-spacing: 2px; box-shadow: 0 0 15px rgba(0, 210, 255, 0.4); }
-        header h1 { font-size: 2.5rem; letter-spacing: 3px; color: #ffffff; text-transform: uppercase; }
-        header p { color: #a0aec0; font-size: 1.1rem; margin-top: 8px; }
+        body { background-color: #0b0f19; color: #f8fafc; min-height: 100vh; display: flex; flex-direction: column; }
 
-        /* Container */
-        .container { max-width: 900px; margin: 30px auto; padding: 0 20px; }
-        
-        /* Sections */
-        .card { background: #131b2e; border-radius: 10px; padding: 25px; margin-bottom: 25px; border: 1px solid #1e293b; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
-        .card h2 { color: #00d2ff; margin-bottom: 15px; border-bottom: 1px solid #1e293b; padding-bottom: 8px; }
-        
-        /* Crowdfunding Button */
-        .btn-fund { display: inline-block; background: linear-gradient(90deg, #00d2ff, #3a7bd5); color: #fff; padding: 12px 25px; text-decoration: none; font-weight: bold; border-radius: 6px; margin-top: 15px; transition: 0.3s; }
-        .btn-fund:hover { opacity: 0.9; transform: translateY(-2px); }
-
-        /* Updates List & Pinned Styling */
-        .update-item { background: #0d1322; padding: 18px; border-left: 4px solid #00d2ff; margin-bottom: 18px; border-radius: 6px; position: relative; }
-        .update-item.pinned { border-left-color: #f59e0b; background: #151c2e; border-top: 1px solid #f59e0b55; }
-        .pin-badge { background: #f59e0b; color: #0b0f19; font-size: 0.75rem; font-weight: bold; padding: 2px 8px; border-radius: 4px; display: inline-block; margin-bottom: 6px; }
-        
-        .update-date { font-size: 0.85rem; color: #64748b; margin-bottom: 5px; }
-        .update-title { font-size: 1.2rem; font-weight: bold; color: #e2e8f0; }
-        
-        /* Media & Clickable Image Styling */
-        .update-media { margin-top: 12px; }
-        .update-media img { max-width: 100%; max-height: 400px; border-radius: 6px; border: 1px solid #1e293b; display: block; cursor: pointer; }
-        .update-media video { max-width: 100%; max-height: 400px; border-radius: 6px; border: 1px solid #1e293b; display: block; }
-        .update-media iframe { width: 100%; height: 315px; border: none; border-radius: 6px; }
-        
-        /* Fullscreen Image Overlay Viewer */
-        #fullscreen-viewer {
-            display: none;
-            position: fixed;
-            z-index: 99999;
-            top: 0;
-            left: 0;
+        /* Login Screen */
+        #login-screen {
+            margin: auto;
             width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.95);
-            justify-content: center;
-            align-items: center;
-            flex-direction: column;
-            cursor: pointer;
+            max-width: 380px;
+            background: #131b2e;
+            padding: 30px 24px;
+            border-radius: 12px;
+            border: 1px solid #1e293b;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+            text-align: center;
         }
-        #fullscreen-viewer img {
-            max-width: 95%;
-            max-height: 85vh;
+        #login-screen h1 { font-size: 1.5rem; color: #38bdf8; margin-bottom: 8px; }
+        #login-screen p { font-size: 0.9rem; color: #94a3b8; margin-bottom: 20px; }
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 12px;
+            background: #0b0f19;
+            border: 1px solid #334155;
+            color: #fff;
             border-radius: 8px;
-            object-fit: contain;
-            box-shadow: 0 0 25px rgba(0, 210, 255, 0.3);
+            font-size: 0.95rem;
         }
-        .close-hint {
-            color: #00d2ff;
-            margin-top: 15px;
-            font-size: 0.9rem;
-            background: rgba(255, 255, 255, 0.1);
-            padding: 6px 15px;
-            border-radius: 20px;
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+        .btn-primary {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(90deg, #0284c7, #38bdf8);
+            color: #fff;
+            font-size: 1rem;
+        }
+        .btn-primary:hover { opacity: 0.92; }
+        .error-text { color: #f87171; font-size: 0.85rem; margin-top: 8px; min-height: 20px; }
+
+        /* Main App */
+        #app-screen {
+            display: none;
+            flex-direction: column;
+            height: 100vh;
+            max-width: 920px;
+            width: 100%;
+            margin: 0 auto;
+            background: #0f172a;
+            border-left: 1px solid #1e293b;
+            border-right: 1px solid #1e293b;
+        }
+        header {
+            padding: 12px 16px;
+            background: #131b2e;
+            border-bottom: 1px solid #1e293b;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .header-info h2 { font-size: 1.05rem; color: #38bdf8; }
+        .header-info span { font-size: 0.78rem; color: #94a3b8; }
+        .header-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+        .btn-call {
+            padding: 7px 11px;
+            font-size: 0.8rem;
+            background: #0369a1;
+            color: #fff;
+        }
+        .btn-video {
+            padding: 7px 11px;
+            font-size: 0.8rem;
+            background: #0f766e;
+            color: #fff;
+        }
+        .btn-logout {
+            padding: 7px 11px;
+            font-size: 0.8rem;
+            background: #7f1d1d;
+            color: #fecaca;
         }
 
-        .file-download-btn { display: inline-block; margin-top: 10px; padding: 8px 15px; background: #1e293b; color: #00d2ff; text-decoration: none; border-radius: 5px; font-size: 0.9rem; border: 1px solid #00d2ff; }
-        .file-download-btn:hover { background: #00d2ff; color: #0b0f19; }
+        /* Incoming Call Alert */
+        #incoming-banner {
+            display: none;
+            background: #1e3a8a;
+            border-bottom: 1px solid #3b82f6;
+            padding: 10px 16px;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .btn-accept { background: #16a34a; color: #fff; padding: 7px 14px; font-size: 0.85rem; }
+        .btn-reject { background: #dc2626; color: #fff; padding: 7px 14px; font-size: 0.85rem; }
 
-        /* Admin Section */
-        #admin-panel { display: none; background: #1a243b; border: 1px solid #00d2ff; padding: 20px; border-radius: 8px; margin-top: 20px; }
-        label { display: block; font-size: 0.95rem; color: #cbd5e1; margin-top: 5px; }
-        input[type="text"], textarea, select { width: 100%; padding: 10px; margin: 6px 0 15px; background: #0b0f19; border: 1px solid #334155; color: #fff; border-radius: 5px; }
-        input[type="file"] { width: 100%; padding: 8px; margin: 6px 0 15px; background: #0b0f19; border: 1px dashed #00d2ff; color: #cbd5e1; border-radius: 5px; cursor: pointer; }
-        .checkbox-label { display: flex; align-items: center; gap: 10px; cursor: pointer; margin-bottom: 15px; color: #f59e0b; font-weight: bold; }
-        .checkbox-label input { width: 18px; height: 18px; cursor: pointer; }
-        .helper-note { font-size: 0.8rem; color: #94a3b8; margin-top: -10px; margin-bottom: 12px; display: block; }
-        .btn-action { background: #10b981; color: white; border: none; padding: 12px 22px; border-radius: 5px; cursor: pointer; font-weight: bold; }
-        .btn-action:disabled { background: #475569; cursor: not-allowed; }
-        .btn-danger { background: #ef4444; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 0.85rem; margin-top: 10px; }
+        /* Active Call Box */
+        #call-stage {
+            display: none;
+            background: #090d16;
+            border-bottom: 1px solid #1e293b;
+            padding: 14px;
+        }
+        .call-status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 0.88rem;
+            color: #38bdf8;
+        }
+        .videos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        video.call-video {
+            width: 100%;
+            max-height: 240px;
+            background: #000;
+            border-radius: 8px;
+            border: 1px solid #1e293b;
+            object-fit: cover;
+        }
+        .call-controls { display: flex; gap: 8px; flex-wrap: wrap; }
+        .btn-ctrl { background: #1e293b; color: #e2e8f0; padding: 8px 12px; font-size: 0.82rem; }
+        .btn-hangup { background: #dc2626; color: #fff; padding: 8px 14px; font-size: 0.82rem; }
 
-        /* Footer */
-        footer { text-align: center; padding: 30px 20px; color: #64748b; font-size: 0.9rem; border-top: 1px solid #1e293b; margin-top: 40px; }
-        .admin-trigger { color: #334155; cursor: pointer; text-decoration: none; font-size: 0.8rem; margin-left: 10px; }
-        .admin-trigger:hover { color: #00d2ff; }
+        /* Messages Area */
+        #messages-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .msg-card {
+            max-width: 78%;
+            padding: 11px 14px;
+            border-radius: 12px;
+            background: #1e293b;
+            border: 1px solid #334155;
+        }
+        .msg-card.mine {
+            align-self: flex-end;
+            background: #0c4a6e;
+            border-color: #0284c7;
+        }
+        .msg-meta {
+            font-size: 0.74rem;
+            color: #94a3b8;
+            margin-bottom: 4px;
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .msg-text { white-space: pre-wrap; word-break: break-word; font-size: 0.94rem; }
+        .media-box { margin-top: 8px; }
+        .media-box img, .media-box video {
+            max-width: 100%;
+            max-height: 260px;
+            border-radius: 8px;
+            display: block;
+            background: #000;
+        }
+        .download-link {
+            display: inline-block;
+            margin-top: 6px;
+            padding: 6px 12px;
+            background: #0b0f19;
+            color: #38bdf8;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            border: 1px solid #38bdf8;
+        }
+
+        /* Composer */
+        #composer {
+            padding: 12px 16px;
+            background: #131b2e;
+            border-top: 1px solid #1e293b;
+        }
+        .composer-top { display: flex; gap: 10px; }
+        #msg-input {
+            flex: 1;
+            padding: 11px 14px;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            background: #0b0f19;
+            color: #fff;
+            font-size: 0.95rem;
+        }
+        .btn-send { padding: 11px 18px; background: #10b981; color: #fff; }
+        .composer-bottom {
+            margin-top: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }
+        input[type="file"] { font-size: 0.8rem; color: #cbd5e1; max-width: 250px; }
+        #status-msg { color: #38bdf8; }
     </style>
 </head>
 <body>
 
-    <!-- Fullscreen Image Viewer Overlay -->
-    <div id="fullscreen-viewer" onclick="closeFullscreen()">
-        <img id="fullscreen-img" src="" alt="Fullscreen View">
-        <div class="close-hint">Tap anywhere to close</div>
+    <!-- Login Box -->
+    <div id="login-screen">
+        <h1>Private Space</h1>
+        <p>இரண்டு பயனர்களுக்கான சாட், மீடியா & கால்</p>
+        <input type="text" id="user-name" placeholder="உங்கள் பெயர் (எ.கா: Person 1)" maxlength="24">
+        <input type="password" id="room-pass" placeholder="பொதுவான பாஸ்வேர்டு">
+        <button class="btn-primary" onclick="loginRoom()">உள்ளே செல்லவும்</button>
+        <div class="error-text" id="login-error"></div>
     </div>
 
-    <header>
-        <div class="logo-badge">Z/S</div>
-        <h1>ZERO SPACE</h1>
-        <p>Cleaning Earth's Orbit • Next-Gen Space Debris Removal</p>
-    </header>
+    <!-- Main App -->
+    <div id="app-screen">
+        <header>
+            <div class="header-info">
+                <h2>Private Space</h2>
+                <span id="active-user-label"></span>
+            </div>
+            <div class="header-actions">
+                <button class="btn-call" onclick="startCall(false)">📞 Audio Call</button>
+                <button class="btn-video" onclick="startCall(true)">🎥 Video Call</button>
+                <button class="btn-logout" onclick="logoutRoom()">Logout</button>
+            </div>
+        </header>
 
-    <div class="container">
-        <!-- Mission Section -->
-        <div class="card">
-            <h2>Our Mission</h2>
-            <p>Zero Space is dedicated to clearing orbital space debris to ensure safe satellite operations and future space exploration. Through advanced autonomous capture systems, we are building a cleaner, safer orbit around Earth.</p>
-            <a href="upi://pay?pa=kaise30mp@okicici&pn=Zero%20Space%20Research&cu=INR" class="btn-fund">Support Our Prototype Research</a>
-        </div>
-<!-- Zero Space Crowdfunding Goal Banner -->
-<div style="background: linear-gradient(135deg, #0f172a, #1e293b); border: 1px solid #38bdf8; border-radius: 12px; padding: 20px; margin: 20px auto; max-width: 600px; text-align: center; box-shadow: 0 4px 15px rgba(56, 189, 248, 0.2); font-family: sans-serif;">
-  
-  <span style="background-color: #38bdf8; color: #0f172a; font-size: 12px; font-weight: bold; padding: 4px 12px; border-radius: 20px; text-transform: uppercase; letter-spacing: 1px;">
-    Crowdfunding Target
-  </span>
-  
-  <h2 style="color: #ffffff; font-size: 28px; margin: 12px 0 8px 0;">
-    Goal: <span style="color: #38bdf8;">₹30,000</span>
-  </h2>
-  
-  <p style="color: #cbd5e1; font-size: 14px; margin: 0; line-height: 1.5;">
-    Help us raise <strong>₹30,000</strong> to kickstart the <em>Zero Space</em> Orbital Debris Removal prototype and initial research. Every contribution counts!
-  </p>
-
-</div>
-        <!-- Live Updates Section -->
-        <div class="card">
-            <h2>Mission Updates & QR Support</h2>
-            <div id="updates-container">
-                <p style="color: #64748b;">Loading updates from server...</p>
+        <!-- Incoming Call Banner -->
+        <div id="incoming-banner">
+            <span id="incoming-label">அழைப்பு வருகிறது...</span>
+            <div style="display:flex; gap:8px;">
+                <button class="btn-accept" onclick="acceptCall()">Accept</button>
+                <button class="btn-reject" onclick="rejectCall()">Decline</button>
             </div>
         </div>
 
-        <!-- Hidden Admin Control Panel -->
-        <div id="admin-panel">
-            <h3 style="color: #00d2ff; margin-bottom: 12px;">Admin Dashboard - Post New Update</h3>
-            
-            <label>Update Title:</label>
-            <input type="text" id="post-title" placeholder="e.g., Official UPI QR Code for Support">
-            
-            <label>Update Details / Message:</label>
-            <textarea id="post-desc" rows="4" placeholder="Write details or instructions here..."></textarea>
-
-            <label class="checkbox-label">
-                <input type="checkbox" id="post-pin"> Pin this post to the very top (Best for QR Code)
-            </label>
-
-            <label>Upload Photo, QR Code, Video, or File:</label>
-            <input type="file" id="post-file" accept="image/*,video/*,.pdf,.doc,.docx,.zip">
-            <span class="helper-note">Upload your UPI QR code image here. Users can click to view it in full screen.</span>
-
-            <label>Or Paste Video / External Link (Optional):</label>
-            <input type="text" id="post-link" placeholder="e.g., https://youtu.be/... or Google Drive link">
-            
-            <button class="btn-action" id="publish-btn" onclick="publishUpdate()">Publish Live Update</button>
-            <button class="btn-danger" onclick="logoutAdmin()" style="float: right;">Logout</button>
+        <!-- Active Call Stage -->
+        <div id="call-stage">
+            <div class="call-status-bar">
+                <span id="call-status-text">இணைக்கப்படுகிறது...</span>
+                <span id="call-mode-badge"></span>
+            </div>
+            <div class="videos-grid">
+                <video id="remote-video" class="call-video" autoplay playsinline></video>
+                <video id="local-video" class="call-video" autoplay playsinline muted></video>
+            </div>
+            <div class="call-controls">
+                <button class="btn-ctrl" id="mute-btn" onclick="toggleMute()">🎤 Mute</button>
+                <button class="btn-ctrl" id="cam-btn" onclick="toggleCamera()">📷 Camera Off</button>
+                <button class="btn-hangup" onclick="endCall(true)">❌ End Call</button>
+            </div>
         </div>
+
+        <!-- Messages -->
+        <div id="messages-list"></div>
+
+        <!-- Composer -->
+        <form id="composer" onsubmit="sendMessage(event)">
+            <div class="composer-top">
+                <input type="text" id="msg-input" placeholder="மெசேஜ் டைப் செய்யவும்...">
+                <button type="submit" class="btn-send" id="send-btn">அனுப்பு</button>
+            </div>
+            <div class="composer-bottom">
+                <input type="file" id="media-file" accept="image/*,video/*">
+                <span>ஃபைல் அளவு 2 MB-க்குள் இருக்கவும்</span>
+                <span id="status-msg"></span>
+            </div>
+        </form>
     </div>
 
-    <footer>
-        <p>&copy; 2026 Zero Space. Founded by Lawrence. 
-            <span class="admin-trigger" onclick="openAdminLogin()">[Admin]</span>
-        </p>
-    </footer>
-
-    <!-- Firebase SDK Scripts -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getDatabase, ref, push, set, onValue, remove } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+        import { getDatabase, ref, push, set, onValue, remove, child } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
         const firebaseConfig = {
           apiKey: "AIzaSyAowKd06Zq3i7D0VWbf8Dq6Tu22K1OrMG4",
@@ -184,211 +305,278 @@
           measurementId: "G-RXVWJ7DMSV"
         };
 
+        const ACCESS_CODE = "twouser2026";
+        const ROOM_ID = "two_person_room";
+
         const app = initializeApp(firebaseConfig);
         const db = getDatabase(app);
-        const updatesRef = ref(db, 'updates');
 
-        function getYouTubeEmbed(url) {
-            const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
-            const match = url.match(regExp);
-            return (match && match[2].length === 11) ? 'https://www.youtube.com/embed/' + match[2] : null;
+        const chatRef = ref(db, `rooms/${ROOM_ID}/messages`);
+        const callRef = ref(db, `rooms/${ROOM_ID}/call`);
+        const callerCandidatesRef = ref(db, `rooms/${ROOM_ID}/call/callerCandidates`);
+        const calleeCandidatesRef = ref(db, `rooms/${ROOM_ID}/call/calleeCandidates`);
+
+        let currentUser = sessionStorage.getItem("ps_user") || "";
+        let isLoggedIn = sessionStorage.getItem("ps_auth") === "true";
+        let peerId = sessionStorage.getItem("ps_peer_id");
+        if (!peerId) {
+            peerId = "u_" + Math.random().toString(36).slice(2, 10);
+            sessionStorage.setItem("ps_peer_id", peerId);
         }
 
-        // Real-time Updates Fetching with Pin Sorting
-        onValue(updatesRef, (snapshot) => {
-            const container = document.getElementById('updates-container');
-            container.innerHTML = '';
-            
-            const data = snapshot.val();
-            if (!data) {
-                container.innerHTML = '<p style="color: #64748b;">No updates posted yet.</p>';
+        // WebRTC state
+        let pc = null;
+        let localStream = null;
+        let pendingCallData = null;
+        let isCaller = false;
+        let isAudioMuted = false;
+        let isVideoOff = false;
+        let listenersAttached = false;
+
+        const rtcConfig = {
+            iceServers: [
+                { urls: "stun:stun.l.google.com:19302" },
+                { urls: "stun:stun1.l.google.com:19302" }
+            ]
+        };
+
+        function applyAuthState() {
+            const loginEl = document.getElementById("login-screen");
+            const appEl = document.getElementById("app-screen");
+            if (isLoggedIn && currentUser) {
+                loginEl.style.display = "none";
+                appEl.style.display = "flex";
+                document.getElementById("active-user-label").textContent = `பயனர்: ${currentUser} (${peerId})`;
+                attachRoomListeners();
+            } else {
+                loginEl.style.display = "block";
+                appEl.style.display = "none";
+            }
+        }
+
+        window.loginRoom = function() {
+            const nameInput = document.getElementById("user-name").value.trim();
+            const passInput = document.getElementById("room-pass").value;
+            const errEl = document.getElementById("login-error");
+
+            if (!nameInput) {
+                errEl.textContent = "தயவுசெய்து உங்கள் பெயரை உள்ளிடவும்.";
+                return;
+            }
+            if (passInput !== ACCESS_CODE) {
+                errEl.textContent = "பாஸ்வேர்டு தவறாக உள்ளது.";
                 return;
             }
 
-            const isAdmin = sessionStorage.getItem('zs_admin_logged') === 'true';
+            currentUser = nameInput;
+            isLoggedIn = true;
+            sessionStorage.setItem("ps_user", currentUser);
+            sessionStorage.setItem("ps_auth", "true");
+            errEl.textContent = "";
+            applyAuthState();
+        };
 
-            let postsArray = Object.keys(data).map(key => ({ id: key, ...data[key] }));
-            postsArray.sort((a, b) => {
-                if (a.isPinned && !b.isPinned) return -1;
-                if (!a.isPinned && b.isPinned) return 1;
-                return 0;
+        window.logoutRoom = function() {
+            endCall(true);
+            sessionStorage.removeItem("ps_user");
+            sessionStorage.removeItem("ps_auth");
+            isLoggedIn = false;
+            currentUser = "";
+            applyAuthState();
+        };
+
+        function fileToDataUrl(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
             });
-
-            postsArray.forEach((item) => {
-                const key = item.id;
-                const deleteBtn = isAdmin ? `<br><button class="btn-danger" onclick="deletePost('${key}')">Delete Post</button>` : '';
-                const pinBadge = item.isPinned ? `<span class="pin-badge">📌 PINNED SUPPORT QR</span><br>` : '';
-                const itemClass = item.isPinned ? 'update-item pinned' : 'update-item';
-                
-                let mediaHtml = '';
-                if (item.fileData && item.fileType) {
-                    if (item.fileType.startsWith('image/')) {
-                        mediaHtml += `<div class="update-media"><img src="${item.fileData}" alt="${item.title}" onclick="showFullscreen(this.src)"></div><p style="font-size:0.75rem; color:#00d2ff; margin-top:4px;">🔍 Tap image to view full screen</p>`;
-                    } else if (item.fileType.startsWith('video/')) {
-                        mediaHtml += `<div class="update-media"><video controls src="${item.fileData}"></video></div>`;
-                    } else {
-                        mediaHtml += `<div class="update-media"><a href="${item.fileData}" download="${item.fileName || 'attachment'}" class="file-download-btn">📄 Download File: ${item.fileName || 'Document'}</a></div>`;
-                    }
-                }
-
-                if (item.extLink) {
-                    const ytEmbed = getYouTubeEmbed(item.extLink);
-                    if (ytEmbed) {
-                        mediaHtml += `<div class="update-media"><iframe src="${ytEmbed}" allowfullscreen></iframe></div>`;
-                    } else {
-                        mediaHtml += `<div class="update-media"><a href="${item.extLink}" target="_blank" class="file-download-btn">🔗 View Attached Link / Video</a></div>`;
-                    }
-                }
-
-                container.innerHTML += `
-                    <div class="${itemClass}">
-                        ${pinBadge}
-                        <div class="update-date">${item.date}</div>
-                        <div class="update-title">${item.title}</div>
-                        <p style="margin-top: 6px; color: #cbd5e1; white-space: pre-line;">${item.desc}</p>
-                        ${mediaHtml}
-                        ${deleteBtn}
-                    </div>
-                `;
-            });
-        });
-
-        function compressImage(file, callback) {
-            const reader = new FileReader();
-            reader.readAsDataURL(file);
-            reader.onload = (event) => {
-                const img = new Image();
-                img.src = event.target.result;
-                img.onload = () => {
-                    const canvas = document.createElement('canvas');
-                    const maxWidth = 1000;
-                    const scaleSize = maxWidth / img.width;
-                    canvas.width = img.width > maxWidth ? maxWidth : img.width;
-                    canvas.height = img.width > maxWidth ? img.height * scaleSize : img.height;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                    callback(canvas.toDataURL('image/jpeg', 0.85));
-                };
-            };
         }
 
-        window.publishUpdate = function() {
-            const title = document.getElementById('post-title').value.trim();
-            const desc = document.getElementById('post-desc').value.trim();
-            const isPinned = document.getElementById('post-pin').checked;
-            const fileInput = document.getElementById('post-file');
-            const extLink = document.getElementById('post-link').value.trim();
-            const btn = document.getElementById('publish-btn');
+        window.sendMessage = async function(event) {
+            event.preventDefault();
+            if (!isLoggedIn) return;
 
-            if (!title || !desc) {
-                alert("Please enter both Title and Details.");
+            const textEl = document.getElementById("msg-input");
+            const fileEl = document.getElementById("media-file");
+            const statusEl = document.getElementById("status-msg");
+            const sendBtn = document.getElementById("send-btn");
+
+            const text = textEl.value.trim();
+            const file = fileEl.files[0];
+
+            if (!text && !file) {
+                statusEl.textContent = "மெசேஜ் அல்லது ஃபைல் தேர்ந்தெடுக்கவும்.";
+                return;
+            }
+            if (file && file.size > 2 * 1024 * 1024) {
+                statusEl.textContent = "2 MB-க்கு குறைவான ஃபைலை மட்டும் தேர்ந்தெடுக்கவும்.";
                 return;
             }
 
-            btn.disabled = true;
-            btn.innerText = "Uploading & Publishing...";
+            sendBtn.disabled = true;
+            statusEl.textContent = "அனுப்பப்படுகிறது...";
 
-            const today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-            const file = fileInput.files[0];
+            try {
+                let fileData = null, fileType = null, fileName = null;
+                if (file) {
+                    fileData = await fileToDataUrl(file);
+                    fileType = file.type;
+                    fileName = file.name;
+                }
 
-            const saveToDb = (fileData = null, fileType = null, fileName = null) => {
-                const newPostRef = push(updatesRef);
-                set(newPostRef, {
-                    date: today,
-                    title: title,
-                    desc: desc,
-                    isPinned: isPinned,
+                const newMsgRef = push(chatRef);
+                await set(newMsgRef, {
+                    sender: currentUser,
+                    senderPeerId: peerId,
+                    text: text,
                     fileData: fileData,
                     fileType: fileType,
                     fileName: fileName,
-                    extLink: extLink || null
-                }).then(() => {
-                    alert("Update Published Successfully!");
-                    document.getElementById('post-title').value = '';
-                    document.getElementById('post-desc').value = '';
-                    document.getElementById('post-pin').checked = false;
-                    fileInput.value = '';
-                    document.getElementById('post-link').value = '';
-                    btn.disabled = false;
-                    btn.innerText = "Publish Live Update";
-                }).catch((error) => {
-                    alert("Upload Error: " + error.message);
-                    btn.disabled = false;
-                    btn.innerText = "Publish Live Update";
+                    time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
                 });
+
+                textEl.value = "";
+                fileEl.value = "";
+                statusEl.textContent = "";
+            } catch (err) {
+                statusEl.textContent = "சிக்கல்: " + err.message;
+            } finally {
+                sendBtn.disabled = false;
+            }
+        };
+
+        async function getMediaStream(withVideo) {
+            return await navigator.mediaDevices.getUserMedia({
+                audio: true,
+                video: withVideo ? { facingMode: "user" } : false
+            });
+        }
+
+        function createPeerConnection(isInitiator, withVideo) {
+            const connection = new RTCPeerConnection(rtcConfig);
+
+            connection.onicecandidate = (event) => {
+                if (event.candidate) {
+                    const targetRef = isInitiator ? callerCandidatesRef : calleeCandidatesRef;
+                    push(targetRef, event.candidate.toJSON());
+                }
             };
 
-            if (file) {
-                if (file.size > 6 * 1024 * 1024) {
-                    alert("File is larger than 6MB! Please upload smaller files.");
-                    btn.disabled = false;
-                    btn.innerText = "Publish Live Update";
-                    return;
+            connection.ontrack = (event) => {
+                const remoteVideo = document.getElementById("remote-video");
+                if (event.streams && event.streams[0]) {
+                    remoteVideo.srcObject = event.streams[0];
                 }
+            };
 
-                if (file.type.startsWith('image/')) {
-                    compressImage(file, (compressedDataUrl) => {
-                        saveToDb(compressedDataUrl, file.type, file.name);
-                    });
-                } else {
-                    const reader = new FileReader();
-                    reader.readAsDataURL(file);
-                    reader.onload = () => {
-                        saveToDb(reader.result, file.type, file.name);
-                    };
+            connection.onconnectionstatechange = () => {
+                const statusEl = document.getElementById("call-status-text");
+                if (connection.connectionState === "connected") {
+                    statusEl.textContent = "கால் இணைக்கப்பட்டது (Connected)";
+                } else if (connection.connectionState === "disconnected" || connection.connectionState === "failed") {
+                    statusEl.textContent = "இணைப்பு துண்டிக்கப்பட்டது";
                 }
-            } else {
-                saveToDb();
-            }
-        };
+            };
 
-        window.deletePost = function(key) {
-            if (confirm("Are you sure you want to delete this update?")) {
-                remove(ref(db, 'updates/' + key));
-            }
-        };
-
-        // Fullscreen Image Viewer Functions
-        window.showFullscreen = function(imgSrc) {
-            document.getElementById('fullscreen-img').src = imgSrc;
-            document.getElementById('fullscreen-viewer').style.display = 'flex';
-        };
-
-        window.closeFullscreen = function() {
-            document.getElementById('fullscreen-viewer').style.display = 'none';
-        };
-    </script>
-
-    <script>
-        window.addEventListener('DOMContentLoaded', () => {
-            if (sessionStorage.getItem('zs_admin_logged') === 'true') {
-                document.getElementById('admin-panel').style.display = 'block';
-            }
-        });
-
-        function openAdminLogin() {
-            if (sessionStorage.getItem('zs_admin_logged') === 'true') {
-                document.getElementById('admin-panel').style.display = 'block';
-                document.getElementById('admin-panel').scrollIntoView({ behavior: 'smooth' });
-                return;
-            }
-            const user = prompt("Enter Admin Username:");
-            const pass = prompt("Enter Admin Password:");
-
-            if (user === "lawrence" && pass === "zerospace2026") {
-                sessionStorage.setItem('zs_admin_logged', 'true');
-                document.getElementById('admin-panel').style.display = 'block';
-                location.reload();
-            } else {
-                alert("Incorrect Username or Password!");
-            }
+            document.getElementById("cam-btn").style.display = withVideo ? "inline-block" : "none";
+            return connection;
         }
 
-        function logoutAdmin() {
-            sessionStorage.removeItem('zs_admin_logged');
-            document.getElementById('admin-panel').style.display = 'none';
-            location.reload();
+        window.startCall = async function(withVideo) {
+            if (!isLoggedIn) return;
+            try {
+                isCaller = true;
+                isAudioMuted = false;
+                isVideoOff = false;
+
+                localStream = await getMediaStream(withVideo);
+                const localVideo = document.getElementById("local-video");
+                localVideo.srcObject = localStream;
+
+                document.getElementById("call-stage").style.display = "block";
+                document.getElementById("call-mode-badge").textContent = withVideo ? "Video Call" : "Audio Call";
+                document.getElementById("call-status-text").textContent = "மற்றவர் ஏற்கக் காத்திருக்கிறது...";
+
+                await remove(callerCandidatesRef);
+                await remove(calleeCandidatesRef);
+
+                pc = createPeerConnection(true, withVideo);
+                localStream.getTracks().forEach((track) => pc.addTrack(track, localStream));
+
+                const offer = await pc.createOffer();
+                await pc.setLocalDescription(offer);
+
+                await set(callRef, {
+                    callerId: peerId,
+                    callerName: currentUser,
+                    withVideo: withVideo,
+                    status: "ringing",
+                    offer: { type: offer.type, sdp: offer.sdp }
+                });
+            } catch (err) {
+                alert("கால் தொடங்க முடியவில்லை: " + err.message);
+                cleanupLocalCall(false);
+            }
+        };
+
+        window.acceptCall = async function() {
+            if (!pendingCallData || !pendingCallData.offer) return;
+            const callInfo = pendingCallData;
+            document.getElementById("incoming-banner").style.display = "none";
+
+            try {
+                isCaller = false;
+                isAudioMuted = false;
+                isVideoOff = false;
+                const withVideo = Boolean(callInfo.withVideo);
+
+                localStream = await getMediaStream(withVideo);
+                document.getElementById("local-video").srcObject = localStream;
+
+                document.getElementById("call-stage").style.display = "block";
+                document.getElementById("call-mode-badge").textContent = withVideo ? "Video Call" : "Audio Call";
+                document.getElementById("call-status-text").textConten
+                =
+                        `${callData.callerName || "மற்றவர்"} - ${typeText} அழைப்பு வருகிறது`;
+                    document.getElementById("incoming-banner").style.display = "flex";
+                }
+
+                // Caller receives answer
+                if (isCaller && pc && callData.answer && !pc.currentRemoteDescription) {
+                    await pc.setRemoteDescription(new RTCSessionDescription(callData.answer));
+                    document.getElementById("call-status-text").textContent = "கால் இணைக்கப்பட்டது";
+                }
+            });
+
+            // ICE candidates
+            onValue(callerCandidatesRef, async (snapshot) => {
+                if (!pc || isCaller) return;
+                const val = snapshot.val();
+                if (!val) return;
+                for (const cand of Object.values(val)) {
+                    try { await pc.addIceCandidate(new RTCIceCandidate(cand)); } catch (_) {}
+                }
+            });
+
+            onValue(calleeCandidatesRef, async (snapshot) => {
+                if (!pc || !isCaller) return;
+                const val = snapshot.val();
+                if (!val) return;
+                for (const cand of Object.values(val)) {
+                    try { await pc.addIceCandidate(new RTCIceCandidate(cand)); } catch (_) {}
+                }
+            });
         }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, (m) => ({
+                "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+            }[m]));
+        }
+
+        applyAuthState();
     </script>
 </body>
 </html>
