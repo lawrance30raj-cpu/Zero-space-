@@ -46,8 +46,8 @@
             color: #fff;
             font-size: 1rem;
         }
-        .btn-primary:hover { opacity: 0.92; }
-        .error-text { color: #f87171; font-size: 0.85rem; margin-top: 8px; min-height: 20px; }
+                .btn-primary:hover { opacity: 0.92; }
+        .error-text { color: #f87171; font-size: 0.85rem; margin-top: 10px; min-height: 20px; word-break: break-word; }
 
         /* Main App */
         #app-screen {
@@ -71,27 +71,37 @@
             flex-wrap: wrap;
             gap: 8px;
         }
+        .header-info { display: flex; flex-direction: column; gap: 3px; }
+        .title-row { display: flex; align-items: center; gap: 8px; }
         .header-info h2 { font-size: 1.05rem; color: #38bdf8; }
-        .header-info span { font-size: 0.78rem; color: #94a3b8; }
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.75rem;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: #1e293b;
+            color: #cbd5e1;
+            border: 1px solid #334155;
+        }
+        .led-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #64748b;
+            display: inline-block;
+        }
+        .led-dot.green {
+            background: #22c55e;
+            box-shadow: 0 0 8px #22c55e;
+        }
+                .header-info span.sub { font-size: 0.76rem; color: #94a3b8; }
+
         .header-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-        .btn-call {
-            padding: 7px 11px;
-            font-size: 0.8rem;
-            background: #0369a1;
-            color: #fff;
-        }
-        .btn-video {
-            padding: 7px 11px;
-            font-size: 0.8rem;
-            background: #0f766e;
-            color: #fff;
-        }
-        .btn-logout {
-            padding: 7px 11px;
-            font-size: 0.8rem;
-            background: #7f1d1d;
-            color: #fecaca;
-        }
+        .btn-call { padding: 7px 11px; font-size: 0.8rem; background: #0369a1; color: #fff; }
+        .btn-video { padding: 7px 11px; font-size: 0.8rem; background: #0f766e; color: #fff; }
+        .btn-logout { padding: 7px 11px; font-size: 0.8rem; background: #7f1d1d; color: #fecaca; }
 
         /* Incoming Call Alert */
         #incoming-banner {
@@ -139,8 +149,7 @@
         .call-controls { display: flex; gap: 8px; flex-wrap: wrap; }
         .btn-ctrl { background: #1e293b; color: #e2e8f0; padding: 8px 12px; font-size: 0.82rem; }
         .btn-hangup { background: #dc2626; color: #fff; padding: 8px 14px; font-size: 0.82rem; }
-
-        /* Messages Area */
+                /* Messages Area */
         #messages-list {
             flex: 1;
             overflow-y: auto;
@@ -222,14 +231,13 @@
     </style>
 </head>
 <body>
-
-    <!-- Login Box -->
+        <!-- Login Box -->
     <div id="login-screen">
         <h1>Private Space</h1>
         <p>இரண்டு பயனர்களுக்கான சாட், மீடியா & கால்</p>
-        <input type="text" id="user-name" placeholder="உங்கள் பெயர் (எ.கா: Person 1)" maxlength="24">
-        <input type="password" id="room-pass" placeholder="பொதுவான பாஸ்வேர்டு">
-        <button class="btn-primary" onclick="loginRoom()">உள்ளே செல்லவும்</button>
+        <input type="text" id="user-name" placeholder="உங்கள் பெயர் (எ.கா: User A)" maxlength="24">
+        <input type="password" id="room-pass" placeholder="பாஸ்வேர்டு (twouser2026)">
+        <button type="button" class="btn-primary" id="login-btn">உள்ளே செல்லவும்</button>
         <div class="error-text" id="login-error"></div>
     </div>
 
@@ -237,13 +245,19 @@
     <div id="app-screen">
         <header>
             <div class="header-info">
-                <h2>Private Space</h2>
-                <span id="active-user-label"></span>
+                <div class="title-row">
+                    <h2>Private Space</h2>
+                    <span class="status-pill" id="pair-status-pill">
+                        <span class="led-dot" id="pair-led"></span>
+                        <span id="pair-status-text">1 இணைப்பு மட்டும்</span>
+                    </span>
+                </div>
+                <span class="sub" id="active-user-label"></span>
             </div>
             <div class="header-actions">
-                <button class="btn-call" onclick="startCall(false)">📞 Audio Call</button>
-                <button class="btn-video" onclick="startCall(true)">🎥 Video Call</button>
-                <button class="btn-logout" onclick="logoutRoom()">Logout</button>
+                <button type="button" class="btn-call" id="audio-call-btn">📞 Audio Call</button>
+                <button type="button" class="btn-video" id="video-call-btn">🎥 Video Call</button>
+                <button type="button" class="btn-logout" id="logout-btn">Logout</button>
             </div>
         </header>
 
@@ -251,8 +265,8 @@
         <div id="incoming-banner">
             <span id="incoming-label">அழைப்பு வருகிறது...</span>
             <div style="display:flex; gap:8px;">
-                <button class="btn-accept" onclick="acceptCall()">Accept</button>
-                <button class="btn-reject" onclick="rejectCall()">Decline</button>
+                <button type="button" class="btn-accept" id="accept-call-btn">Accept</button>
+                <button type="button" class="btn-reject" id="reject-call-btn">Decline</button>
             </div>
         </div>
 
@@ -267,17 +281,16 @@
                 <video id="local-video" class="call-video" autoplay playsinline muted></video>
             </div>
             <div class="call-controls">
-                <button class="btn-ctrl" id="mute-btn" onclick="toggleMute()">🎤 Mute</button>
-                <button class="btn-ctrl" id="cam-btn" onclick="toggleCamera()">📷 Camera Off</button>
-                <button class="btn-hangup" onclick="endCall(true)">❌ End Call</button>
+                <button type="button" class="btn-ctrl" id="mute-btn">🎤 Mute</button>
+                <button type="button" class="btn-ctrl" id="cam-btn">📷 Camera Off</button>
+                <button type="button" class="btn-hangup" id="hangup-btn">❌ End Call</button>
             </div>
         </div>
-
-        <!-- Messages -->
+                <!-- Messages -->
         <div id="messages-list"></div>
 
         <!-- Composer -->
-        <form id="composer" onsubmit="sendMessage(event)">
+        <form id="composer">
             <div class="composer-top">
                 <input type="text" id="msg-input" placeholder="மெசேஜ் டைப் செய்யவும்...">
                 <button type="submit" class="btn-send" id="send-btn">அனுப்பு</button>
@@ -292,7 +305,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getDatabase, ref, push, set, onValue, remove, child } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+        import { getDatabase, ref, push, set, onValue, remove, child, onDisconnect } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
         const firebaseConfig = {
           apiKey: "AIzaSyAowKd06Zq3i7D0VWbf8Dq6Tu22K1OrMG4",
@@ -312,6 +325,7 @@
         const db = getDatabase(app);
 
         const chatRef = ref(db, `rooms/${ROOM_ID}/messages`);
+        const presenceRef = ref(db, `rooms/${ROOM_ID}/presence`);
         const callRef = ref(db, `rooms/${ROOM_ID}/call`);
         const callerCandidatesRef = ref(db, `rooms/${ROOM_ID}/call/callerCandidates`);
         const calleeCandidatesRef = ref(db, `rooms/${ROOM_ID}/call/calleeCandidates`);
@@ -324,7 +338,6 @@
             sessionStorage.setItem("ps_peer_id", peerId);
         }
 
-        // WebRTC state
         let pc = null;
         let localStream = null;
         let pendingCallData = null;
@@ -332,6 +345,7 @@
         let isAudioMuted = false;
         let isVideoOff = false;
         let listenersAttached = false;
+        let heartbeatTimer = null;
 
         const rtcConfig = {
             iceServers: [
@@ -340,50 +354,85 @@
             ]
         };
 
-        function applyAuthState() {
+        function setLoginError(msg) {
+            document.getElementById("login-error").textContent = msg || "";
+        }
+
+        async function registerPresence() {
+            const myPresenceRef = ref(db, `rooms/${ROOM_ID}/presence/${peerId}`);
+            try {
+                await onDisconnect(myPresenceRef).remove();
+            } catch (_) {}
+
+            const writeHeartbeat = async () => {
+                if (!isLoggedIn) return;
+                try {
+                    await set(myPresenceRef, {
+                        name: currentUser,
+                        lastSeen: Date.now()
+                    });
+                } catch (err) {
+                    console.warn("Presence write error:", err);
+                }
+            };
+
+            await writeHeartbeat();
+            if (heartbeatTimer) clearInterval(heartbeatTimer);
+            heartbeatTimer = setInterval(writeHeartbeat, 10000);
+        }
+
+        async function applyAuthState() {
             const loginEl = document.getElementById("login-screen");
             const appEl = document.getElementById("app-screen");
             if (isLoggedIn && currentUser) {
                 loginEl.style.display = "none";
                 appEl.style.display = "flex";
-                document.getElementById("active-user-label").textContent = `பயனர்: ${currentUser} (${peerId})`;
+                document.getElementById("active-user-label").textContent = `பயனர்: ${currentUser}`;
                 attachRoomListeners();
+                await registerPresence();
             } else {
                 loginEl.style.display = "block";
                 appEl.style.display = "none";
+                if (heartbeatTimer) {
+                    clearInterval(heartbeatTimer);
+                    heartbeatTimer = null;
+                }
             }
         }
 
-        window.loginRoom = function() {
+        async function handleLogin() {
             const nameInput = document.getElementById("user-name").value.trim();
             const passInput = document.getElementById("room-pass").value;
-            const errEl = document.getElementById("login-error");
 
             if (!nameInput) {
-                errEl.textContent = "தயவுசெய்து உங்கள் பெயரை உள்ளிடவும்.";
+                setLoginError("தயவுசெய்து உங்கள் பெயரை உள்ளிடவும்.");
                 return;
             }
             if (passInput !== ACCESS_CODE) {
-                errEl.textContent = "பாஸ்வேர்டு தவறாக உள்ளது.";
+                setLoginError("பாஸ்வேர்டு தவறாக உள்ளது. (மாதிரி பாஸ்வேர்டு: twouser2026)");
                 return;
             }
+            
 
             currentUser = nameInput;
             isLoggedIn = true;
             sessionStorage.setItem("ps_user", currentUser);
             sessionStorage.setItem("ps_auth", "true");
-            errEl.textContent = "";
-            applyAuthState();
-        };
+            setLoginError("");
+            await applyAuthState();
+        }
 
-        window.logoutRoom = function() {
+        async function handleLogout() {
             endCall(true);
+            try {
+                await remove(ref(db, `rooms/${ROOM_ID}/presence/${peerId}`));
+            } catch (_) {}
             sessionStorage.removeItem("ps_user");
             sessionStorage.removeItem("ps_auth");
             isLoggedIn = false;
             currentUser = "";
-            applyAuthState();
-        };
+            await applyAuthState();
+        }
 
         function fileToDataUrl(file) {
             return new Promise((resolve, reject) => {
@@ -394,7 +443,7 @@
             });
         }
 
-        window.sendMessage = async function(event) {
+        async function handleSendMessage(event) {
             event.preventDefault();
             if (!isLoggedIn) return;
 
@@ -445,7 +494,7 @@
             } finally {
                 sendBtn.disabled = false;
             }
-        };
+        }
 
         async function getMediaStream(withVideo) {
             return await navigator.mediaDevices.getUserMedia({
@@ -484,7 +533,7 @@
             return connection;
         }
 
-        window.startCall = async function(withVideo) {
+        async function startCall(withVideo) {
             if (!isLoggedIn) return;
             try {
                 isCaller = true;
@@ -492,8 +541,7 @@
                 isVideoOff = false;
 
                 localStream = await getMediaStream(withVideo);
-                const localVideo = document.getElementById("local-video");
-                localVideo.srcObject = localStream;
+                document.getElementById("local-video").srcObject = localStream;
 
                 document.getElementById("call-stage").style.display = "block";
                 document.getElementById("call-mode-badge").textContent = withVideo ? "Video Call" : "Audio Call";
@@ -519,9 +567,9 @@
                 alert("கால் தொடங்க முடியவில்லை: " + err.message);
                 cleanupLocalCall(false);
             }
-        };
+        }
 
-        window.acceptCall = async function() {
+        async function acceptCall() {
             if (!pendingCallData || !pendingCallData.offer) return;
             const callInfo = pendingCallData;
             document.getElementById("incoming-banner").style.display = "none";
@@ -537,28 +585,181 @@
 
                 document.getElementById("call-stage").style.display = "block";
                 document.getElementById("call-mode-badge").textContent = withVideo ? "Video Call" : "Audio Call";
-                document.getElementById("call-status-text").textConten
-                =
+                document.getElementById("call-status-text").textContent = "இணைக்கப்படுகிறது...";
+
+                pc = createPeerConnection(false, withVideo);
+                localStream.getTracks().forEach((track) => pc.addTrack(track, localStream));
+
+                await pc.setRemoteDescription(new RTCSessionDescription(callInfo.offer));
+                const answer = await pc.createAnswer();
+                await pc.setLocalDescription(answer);
+
+                await set(child(callRef, "answer"), { type: answer.type, sdp: answer.sdp });
+                await set(child(callRef, "status"), "connected");
+            } catch (err) {
+                alert("காலை ஏற்க முடியவில்லை: " + err.message);
+                cleanupLocalCall(true);
+            }
+        }
+        
+        async function rejectCall() {
+            document.getElementById("incoming-banner").style.display = "none";
+            pendingCallData = null;
+            await remove(callRef);
+        }
+
+        function toggleMute() {
+            if (!localStream) return;
+            isAudioMuted = !isAudioMuted;
+            localStream.getAudioTracks().forEach((t) => (t.enabled = !isAudioMuted));
+            document.getElementById("mute-btn").textContent = isAudioMuted ? "🎤 Unmute" : "🎤 Mute";
+        }
+
+        function toggleCamera() {
+            if (!localStream) return;
+            isVideoOff = !isVideoOff;
+            localStream.getVideoTracks().forEach((t) => (t.enabled = !isVideoOff));
+            document.getElementById("cam-btn").textContent = isVideoOff ? "📷 Camera On" : "📷 Camera Off";
+        }
+
+        function cleanupLocalCall(clearRemoteCall) {
+            if (pc) {
+                pc.close();
+                pc = null;
+            }
+            if (localStream) {
+                localStream.getTracks().forEach((t) => t.stop());
+                localStream = null;
+            }
+            document.getElementById("local-video").srcObject = null;
+            document.getElementById("remote-video").srcObject = null;
+            document.getElementById("call-stage").style.display = "none";
+            document.getElementById("incoming-banner").style.display = "none";
+            document.getElementById("mute-btn").textContent = "🎤 Mute";
+            document.getElementById("cam-btn").textContent = "📷 Camera Off";
+            pendingCallData = null;
+            isCaller = false;
+
+            if (clearRemoteCall) {
+                remove(callRef).catch(() => {});
+            }
+        }
+
+        function endCall(clearRemote) {
+            cleanupLocalCall(clearRemote);
+        }
+
+        function updatePairLed(presenceData) {
+            const ledEl = document.getElementById("pair-led");
+            const textEl = document.getElementById("pair-status-text");
+            const now = Date.now();
+            let activeCount = 0;
+
+            if (presenceData && typeof presenceData === "object") {
+                Object.values(presenceData).forEach((entry) => {
+                    if (entry && typeof entry.lastSeen === "number" && (now - entry.lastSeen) < 25000) {
+                        activeCount += 1;
+                    }
+                });
+            }
+
+            if (activeCount >= 2) {
+                ledEl.classList.add("green");
+                textEl.textContent = "இரண்டு இணைப்புகள் ஆன்லைன்";
+            } else {
+                ledEl.classList.remove("green");
+                textEl.textContent = "1 இணைப்பு மட்டும்";
+            }
+        }
+
+        function attachRoomListeners() {
+            if (listenersAttached) return;
+            listenersAttached = true;
+
+            onValue(presenceRef, (snapshot) => {
+                updatePairLed(snapshot.val());
+            });
+            setInterval(() => {
+                onValue(presenceRef, (snap) => updatePairLed(snap.val()), { onlyOnce: true });
+            }, 5000);
+
+            onValue(chatRef, (snapshot) => {
+                const listEl = document.getElementById("messages-list");
+                listEl.innerHTML = "";
+                const data = snapshot.val();
+                if (!data) return;
+
+                Object.values(data).forEach((item) => {
+                    const card = document.createElement("div");
+                    card.className = "msg-card" + (item.senderPeerId === peerId ? " mine" : "");
+
+                    const meta = document.createElement("div");
+                    meta.className = "msg-meta";
+                    meta.innerHTML = `<span>${escapeHtml(item.sender || "User")}</span><span>${escapeHtml(item.time || "")}</span>`;
+                    card.appendChild(meta);
+
+                    if (item.text) {
+                        const p = document.createElement("div");
+                        p.className = "msg-text";
+                        p.textContent = item.text;
+                        card.appendChild(p);
+                    }
+
+                    if (item.fileData && item.fileType) {
+                        const mediaDiv = document.createElement("div");
+                        mediaDiv.className = "media-box";
+
+                        if (item.fileType.startsWith("image/")) {
+                            const img = document.createElement("img");
+                            img.src = item.fileData;
+                            img.alt = item.fileName || "Image";
+                            mediaDiv.appendChild(img);
+                        } else if (item.fileType.startsWith("video/")) {
+                            const vid = document.createElement("video");
+                            vid.src = item.fileData;
+                            vid.controls = true;
+                            mediaDiv.appendChild(vid);
+                        }
+
+                        const dl = document.createElement("a");
+                        dl.href = item.fileData;
+                        dl.download = item.fileName || "download";
+                        dl.className = "download-link";
+                        dl.textContent = "டவுன்லோட் செய்யவும்";
+                        mediaDiv.appendChild(dl);
+
+                        card.appendChild(mediaDiv);
+                    }
+
+                    listEl.appendChild(card);
+                });
+
+                listEl.scrollTop = listEl.scrollHeight;
+            });
+
+            onValue(callRef, async (snapshot) => {
+                const callData = snapshot.val();
+                if (!callData) {
+                    if (pc || localStream || document.getElementById("incoming-banner").style.display === "flex") {
+                        cleanupLocalCall(false);
+                    }
+                    return;
+                }
+
+                if (callData.callerId !== peerId && callData.status === "ringing" && callData.offer && !pc) {
+                    pendingCallData = callData;
+                    const typeText = callData.withVideo ? "Video Call" : "Audio Call";
+                    document.getElementById("incoming-label").textContent =
                         `${callData.callerName || "மற்றவர்"} - ${typeText} அழைப்பு வருகிறது`;
                     document.getElementById("incoming-banner").style.display = "flex";
                 }
 
-                // Caller receives answer
                 if (isCaller && pc && callData.answer && !pc.currentRemoteDescription) {
                     await pc.setRemoteDescription(new RTCSessionDescription(callData.answer));
                     document.getElementById("call-status-text").textContent = "கால் இணைக்கப்பட்டது";
                 }
             });
-
-            // ICE candidates
-            onValue(callerCandidatesRef, async (snapshot) => {
-                if (!pc || isCaller) return;
-                const val = snapshot.val();
-                if (!val) return;
-                for (const cand of Object.values(val)) {
-                    try { await pc.addIceCandidate(new RTCIceCandidate(cand)); } catch (_) {}
-                }
-            });
+        
 
             onValue(calleeCandidatesRef, async (snapshot) => {
                 if (!pc || !isCaller) return;
@@ -575,6 +776,20 @@
                 "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
             }[m]));
         }
+
+        document.getElementById("login-btn").addEventListener("click", handleLogin);
+        document.getElementById("room-pass").addEventListener("keydown", (e) => {
+            if (e.key === "Enter") handleLogin();
+        });
+        document.getElementById("logout-btn").addEventListener("click", handleLogout);
+        document.getElementById("composer").addEventListener("submit", handleSendMessage);
+        document.getElementById("audio-call-btn").addEventListener("click", () => startCall(false));
+        document.getElementById("video-call-btn").addEventListener("click", () => startCall(true));
+        document.getElementById("accept-call-btn").addEventListener("click", acceptCall);
+        document.getElementById("reject-call-btn").addEventListener("click", rejectCall);
+        document.getElementById("mute-btn").addEventListener("click", toggleMute);
+        document.getElementById("cam-btn").addEventListener("click", toggleCamera);
+        document.getElementById("hangup-btn").addEventListener("click", () => endCall(true));
 
         applyAuthState();
     </script>
