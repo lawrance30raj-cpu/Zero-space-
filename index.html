@@ -150,7 +150,7 @@
         .btn-call { padding: 7px 11px; font-size: 0.8rem; background: #0369a1; color: #fff; }
         .btn-video { padding: 7px 11px; font-size: 0.8rem; background: #0f766e; color: #fff; }
         .btn-logout { padding: 7px 11px; font-size: 0.8rem; background: #7f1d1d; color: #fecaca; }
-        
+
         /* Incoming Call Alert */
         #incoming-banner {
             display: none;
@@ -164,6 +164,24 @@
         }
         .btn-accept { background: #16a34a; color: #fff; padding: 7px 14px; font-size: 0.85rem; }
         .btn-reject { background: #dc2626; color: #fff; padding: 7px 14px; font-size: 0.85rem; }
+
+        /* Delete Selection Bar */
+        #delete-bar {
+            display: none;
+            background: #450a0a;
+            border-bottom: 1px solid #dc2626;
+            padding: 8px 16px;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85rem;
+        }
+        .btn-del-msg {
+            background: #dc2626;
+            color: #fff;
+            padding: 6px 12px;
+            font-size: 0.82rem;
+        }
 
         /* Active Call Box */
         #call-stage {
@@ -213,11 +231,17 @@
             border-radius: 12px;
             background: #1e293b;
             border: 1px solid #334155;
+            user-select: none;
+            -webkit-user-select: none;
         }
         .msg-card.mine {
             align-self: flex-end;
             background: #0c4a6e;
             border-color: #0284c7;
+        }
+        .msg-card.selected {
+            outline: 2px solid #ef4444;
+            background: #2a151b;
         }
         .msg-meta {
             font-size: 0.74rem;
@@ -280,7 +304,7 @@
     </style>
 </head>
 <body>
-    
+
     <!-- Initial Unavailable Screen -->
     <div id="unavailable-screen">
         <div class="unavail-card">
@@ -327,6 +351,15 @@
             <div style="display:flex; gap:8px;">
                 <button type="button" class="btn-accept" id="accept-call-btn">Accept</button>
                 <button type="button" class="btn-reject" id="reject-call-btn">Decline</button>
+            </div>
+        </div>
+
+        <!-- Delete Selection Bar -->
+        <div id="delete-bar">
+            <span id="selected-msg-label">மெசேஜ் தேர்ந்தெடுக்கப்பட்டது</span>
+            <div style="display:flex; gap:8px;">
+                <button type="button" class="btn-del-msg" id="confirm-delete-btn">Delete</button>
+                <button type="button" class="btn-ctrl" id="cancel-delete-btn">Cancel</button>
             </div>
         </div>
 
@@ -408,6 +441,7 @@
         let isVideoOff = false;
         let listenersAttached = false;
         let heartbeatTimer = null;
+        let selectedMsgKey = null;
 
         const rtcConfig = {
             iceServers: [
@@ -426,6 +460,46 @@
             document.getElementById("unavailable-screen").style.display = "none";
             document.getElementById("login-screen").style.display = "block";
             document.getElementById("app-screen").style.display = "none";
+        }
+
+        function clearMsgSelection() {
+            selectedMsgKey = null;
+            document.getElementById("delete-bar").style.display = "none";
+            document.querySelectorAll(".msg-card.selected").forEach((el) => el.classList.remove("selected"));
+        }
+
+        function attachLongPressDelete(cardEl, msgKey) {
+            let pressTimer = null;
+
+            const startPress = () => {
+                pressTimer = setTimeout(() => {
+                    clearMsgSelection();
+                    selectedMsgKey = msgKey;
+                    cardEl.classList.add("selected");
+                    document.getElementById("delete-bar").style.display = "flex";
+                }, 600);
+            };
+
+            const cancelPress = () => {
+                if (pressTimer) {
+                    clearTimeout(pressTimer);
+                    pressTimer = null;
+                }
+            };
+
+            cardEl.addEventListener("touchstart", startPress, { passive: true });
+            cardEl.addEventListener("touchend", cancelPress);
+            cardEl.addEventListener("touchmove", cancelPress);
+            cardEl.addEventListener("mousedown", startPress);
+            cardEl.addEventListener("mouseup", cancelPress);
+            cardEl.addEventListener("mouseleave", cancelPress);
+            cardEl.addEventListener("contextmenu", (e) => {
+                e.preventDefault();
+                clearMsgSelection();
+                selectedMsgKey = msgKey;
+                cardEl.classList.add("selected");
+                document.getElementById("delete-bar").style.display = "flex";
+            });
         }
 
         async function registerPresence() {
@@ -502,6 +576,7 @@
 
         async function handleLogout() {
             endCall(true);
+            clearMsgSelection();
             try {
                 await remove(ref(db, `rooms/${ROOM_ID}/presence/${peerId}`));
             } catch (_) {}
@@ -664,7 +739,6 @@
                 document.getElementById("call-stage").style.display = "block";
                 document.getElementById("call-mode-badge").textContent = withVideo ? "Video Call" : "Audio Call";
                 document.getElementById("call-status-text").textContent = "இணைக்கப்படுகிறது...";
-                
 
                 pc = createPeerConnection(false, withVideo);
                 localStream.getTracks().forEach((track) => pc.addTrack(track, localStream));
@@ -766,11 +840,17 @@
                 const listEl = document.getElementById("messages-list");
                 listEl.innerHTML = "";
                 const data = snapshot.val();
-                if (!data) return;
+                if (!data) {
+                    clearMsgSelection();
+                    return;
+                }
 
-                Object.values(data).forEach((item) => {
+                Object.entries(data).forEach(([key, item]) => {
                     const card = document.createElement("div");
                     card.className = "msg-card" + (item.senderPeerId === peerId ? " mine" : "");
+                    if (selectedMsgKey === key) {
+                        card.classList.add("selected");
+                    }
 
                     const meta = document.createElement("div");
                     meta.className = "msg-meta";
@@ -810,6 +890,7 @@
                         card.appendChild(mediaDiv);
                     }
 
+                    attachLongPressDelete(card, key);
                     listEl.appendChild(card);
                 });
 
@@ -878,6 +959,17 @@
         document.getElementById("mute-btn").addEventListener("click", toggleMute);
         document.getElementById("cam-btn").addEventListener("click", toggleCamera);
         document.getElementById("hangup-btn").addEventListener("click", () => endCall(true));
+        document.getElementById("confirm-delete-btn").addEventListener("click", async () => {
+            if (!selectedMsgKey) return;
+            try {
+                await remove(ref(db, `rooms/${ROOM_ID}/messages/${selectedMsgKey}`));
+            } catch (err) {
+                alert("டெலிட் செய்ய முடியவில்லை: " + err.message);
+            } finally {
+                clearMsgSelection();
+            }
+        });
+        document.getElementById("cancel-delete-btn").addEventListener("click", clearMsgSelection);
 
         applyAuthState();
     </script>
