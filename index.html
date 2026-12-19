@@ -165,7 +165,7 @@
         .btn-accept { background: #16a34a; color: #fff; padding: 7px 14px; font-size: 0.85rem; }
         .btn-reject { background: #dc2626; color: #fff; padding: 7px 14px; font-size: 0.85rem; }
 
-        /* Delete Selection Bar */
+        /* Delete Bar */
         #delete-bar {
             display: none;
             background: #450a0a;
@@ -354,7 +354,7 @@
             </div>
         </div>
 
-        <!-- Delete Selection Bar -->
+        <!-- Delete Bar -->
         <div id="delete-bar">
             <span id="selected-msg-label">மெசேஜ் தேர்ந்தெடுக்கப்பட்டது</span>
             <div style="display:flex; gap:8px;">
@@ -746,7 +746,7 @@
                 await pc.setRemoteDescription(new RTCSessionDescription(callInfo.offer));
                 const answer = await pc.createAnswer();
                 await pc.setLocalDescription(answer);
-
+                
                 await set(child(callRef, "answer"), { type: answer.type, sdp: answer.sdp });
                 await set(child(callRef, "status"), "connected");
             } catch (err) {
@@ -937,9 +937,8 @@
                     try { await pc.addIceCandidate(new RTCIceCandidate(cand)); } catch (_) {}
                 }
             });
-        }
-
-        function escapeHtml(str) {
+                          }
+              function escapeHtml(str) {
             return String(str).replace(/[&<>"']/g, (m) => ({
                 "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
             }[m]));
