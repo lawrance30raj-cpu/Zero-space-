@@ -3,13 +3,61 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Private Space - Chat, Media & Calls</title>
+    <title>Service Unavailable</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         body { background-color: #0b0f19; color: #f8fafc; min-height: 100vh; display: flex; flex-direction: column; }
 
+        /* Initial Unavailable Screen */
+        #unavailable-screen {
+            margin: auto;
+            width: 100%;
+            max-width: 440px;
+            padding: 28px 22px;
+            text-align: center;
+        }
+        .unavail-card {
+            background: #131b2e;
+            border: 1px solid #1e293b;
+            border-radius: 12px;
+            padding: 28px 22px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        }
+        .err-code {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #94a3b8;
+            margin-bottom: 6px;
+        }
+        .unavail-card h1 {
+            font-size: 1.2rem;
+            color: #e2e8f0;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        .unavail-card p {
+            font-size: 0.9rem;
+            color: #94a3b8;
+            line-height: 1.5;
+            margin-bottom: 22px;
+        }
+        .small-trigger {
+            background: transparent;
+            color: #64748b;
+            border: 1px solid #1e293b;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            cursor: pointer;
+        }
+        .small-trigger:hover {
+            color: #94a3b8;
+            border-color: #334155;
+        }
+
         /* Login Screen */
         #login-screen {
+            display: none;
             margin: auto;
             width: 100%;
             max-width: 380px;
@@ -46,7 +94,7 @@
             color: #fff;
             font-size: 1rem;
         }
-                .btn-primary:hover { opacity: 0.92; }
+        .btn-primary:hover { opacity: 0.92; }
         .error-text { color: #f87171; font-size: 0.85rem; margin-top: 10px; min-height: 20px; word-break: break-word; }
 
         /* Main App */
@@ -96,13 +144,13 @@
             background: #22c55e;
             box-shadow: 0 0 8px #22c55e;
         }
-                .header-info span.sub { font-size: 0.76rem; color: #94a3b8; }
+        .header-info span.sub { font-size: 0.76rem; color: #94a3b8; }
 
         .header-actions { display: flex; gap: 6px; flex-wrap: wrap; }
         .btn-call { padding: 7px 11px; font-size: 0.8rem; background: #0369a1; color: #fff; }
         .btn-video { padding: 7px 11px; font-size: 0.8rem; background: #0f766e; color: #fff; }
         .btn-logout { padding: 7px 11px; font-size: 0.8rem; background: #7f1d1d; color: #fecaca; }
-
+        
         /* Incoming Call Alert */
         #incoming-banner {
             display: none;
@@ -149,7 +197,8 @@
         .call-controls { display: flex; gap: 8px; flex-wrap: wrap; }
         .btn-ctrl { background: #1e293b; color: #e2e8f0; padding: 8px 12px; font-size: 0.82rem; }
         .btn-hangup { background: #dc2626; color: #fff; padding: 8px 14px; font-size: 0.82rem; }
-                /* Messages Area */
+
+        /* Messages Area */
         #messages-list {
             flex: 1;
             overflow-y: auto;
@@ -231,12 +280,23 @@
     </style>
 </head>
 <body>
-        <!-- Login Box -->
+    
+    <!-- Initial Unavailable Screen -->
+    <div id="unavailable-screen">
+        <div class="unavail-card">
+            <div class="err-code">503</div>
+            <h1>Service Unavailable</h1>
+            <p>இந்தப் பக்கம் தற்போது பராமரிப்பில் உள்ளது அல்லது கிடைக்கவில்லை. சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.</p>
+            <button type="button" class="small-trigger" id="open-login-btn">Access</button>
+        </div>
+    </div>
+
+    <!-- Login Box -->
     <div id="login-screen">
         <h1>Private Space</h1>
         <p>இரண்டு பயனர்களுக்கான சாட், மீடியா & கால்</p>
-        <input type="text" id="user-name" placeholder="உங்கள் பெயர் (எ.கா: User A)" maxlength="24">
-        <input type="password" id="room-pass" placeholder="பாஸ்வேர்டு (twouser2026)">
+        <input type="text" id="user-name" placeholder="யூசர் நேம்" maxlength="24">
+        <input type="password" id="room-pass" placeholder="பாஸ்வேர்டு">
         <button type="button" class="btn-primary" id="login-btn">உள்ளே செல்லவும்</button>
         <div class="error-text" id="login-error"></div>
     </div>
@@ -286,7 +346,8 @@
                 <button type="button" class="btn-hangup" id="hangup-btn">❌ End Call</button>
             </div>
         </div>
-                <!-- Messages -->
+
+        <!-- Messages -->
         <div id="messages-list"></div>
 
         <!-- Composer -->
@@ -332,6 +393,7 @@
 
         let currentUser = sessionStorage.getItem("ps_user") || "";
         let isLoggedIn = sessionStorage.getItem("ps_auth") === "true";
+        let loginBoxOpened = sessionStorage.getItem("ps_gate_open") === "true";
         let peerId = sessionStorage.getItem("ps_peer_id");
         if (!peerId) {
             peerId = "u_" + Math.random().toString(36).slice(2, 10);
@@ -358,6 +420,14 @@
             document.getElementById("login-error").textContent = msg || "";
         }
 
+        function showLoginGate() {
+            loginBoxOpened = true;
+            sessionStorage.setItem("ps_gate_open", "true");
+            document.getElementById("unavailable-screen").style.display = "none";
+            document.getElementById("login-screen").style.display = "block";
+            document.getElementById("app-screen").style.display = "none";
+        }
+
         async function registerPresence() {
             const myPresenceRef = ref(db, `rooms/${ROOM_ID}/presence/${peerId}`);
             try {
@@ -382,17 +452,26 @@
         }
 
         async function applyAuthState() {
+            const unavailEl = document.getElementById("unavailable-screen");
             const loginEl = document.getElementById("login-screen");
             const appEl = document.getElementById("app-screen");
+
             if (isLoggedIn && currentUser) {
+                unavailEl.style.display = "none";
                 loginEl.style.display = "none";
                 appEl.style.display = "flex";
                 document.getElementById("active-user-label").textContent = `பயனர்: ${currentUser}`;
                 attachRoomListeners();
                 await registerPresence();
             } else {
-                loginEl.style.display = "block";
                 appEl.style.display = "none";
+                if (loginBoxOpened) {
+                    unavailEl.style.display = "none";
+                    loginEl.style.display = "block";
+                } else {
+                    unavailEl.style.display = "block";
+                    loginEl.style.display = "none";
+                }
                 if (heartbeatTimer) {
                     clearInterval(heartbeatTimer);
                     heartbeatTimer = null;
@@ -405,14 +484,13 @@
             const passInput = document.getElementById("room-pass").value;
 
             if (!nameInput) {
-                setLoginError("தயவுசெய்து உங்கள் பெயரை உள்ளிடவும்.");
+                setLoginError("தயவுசெய்து யூசர் நேமை உள்ளிடவும்.");
                 return;
             }
             if (passInput !== ACCESS_CODE) {
-                setLoginError("பாஸ்வேர்டு தவறாக உள்ளது. (மாதிரி பாஸ்வேர்டு: twouser2026)");
+                setLoginError("பாஸ்வேர்டு தவறாக உள்ளது.");
                 return;
             }
-            
 
             currentUser = nameInput;
             isLoggedIn = true;
@@ -586,6 +664,7 @@
                 document.getElementById("call-stage").style.display = "block";
                 document.getElementById("call-mode-badge").textContent = withVideo ? "Video Call" : "Audio Call";
                 document.getElementById("call-status-text").textContent = "இணைக்கப்படுகிறது...";
+                
 
                 pc = createPeerConnection(false, withVideo);
                 localStream.getTracks().forEach((track) => pc.addTrack(track, localStream));
@@ -601,7 +680,7 @@
                 cleanupLocalCall(true);
             }
         }
-        
+
         async function rejectCall() {
             document.getElementById("incoming-banner").style.display = "none";
             pendingCallData = null;
@@ -759,7 +838,15 @@
                     document.getElementById("call-status-text").textContent = "கால் இணைக்கப்பட்டது";
                 }
             });
-        
+
+            onValue(callerCandidatesRef, async (snapshot) => {
+                if (!pc || isCaller) return;
+                const val = snapshot.val();
+                if (!val) return;
+                for (const cand of Object.values(val)) {
+                    try { await pc.addIceCandidate(new RTCIceCandidate(cand)); } catch (_) {}
+                }
+            });
 
             onValue(calleeCandidatesRef, async (snapshot) => {
                 if (!pc || !isCaller) return;
@@ -777,6 +864,7 @@
             }[m]));
         }
 
+        document.getElementById("open-login-btn").addEventListener("click", showLoginGate);
         document.getElementById("login-btn").addEventListener("click", handleLogin);
         document.getElementById("room-pass").addEventListener("keydown", (e) => {
             if (e.key === "Enter") handleLogin();
